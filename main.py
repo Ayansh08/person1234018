@@ -89,9 +89,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         )
     return user
 
+# Allowed email addresses
+ALLOWED_EMAILS = ["guptaay@htps.us", "patelry@htps.us"]
+
 # Routes
 @app.post("/api/auth/register")
 async def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    # Check if email is allowed
+    if user_data.email not in ALLOWED_EMAILS:
+        raise HTTPException(status_code=403, detail="Registration restricted to authorized email addresses only")
+    
     # Check if user already exists
     existing_user = db.query(User).filter(User.email == user_data.email).first()
     if existing_user:
@@ -128,6 +135,10 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/api/auth/login")
 async def login(user_data: UserLogin, db: Session = Depends(get_db)):
+    # Check if email is allowed
+    if user_data.email not in ALLOWED_EMAILS:
+        raise HTTPException(status_code=403, detail="Access restricted to authorized email addresses only")
+    
     user = db.query(User).filter(User.email == user_data.email).first()
     if not user or not verify_password(user_data.password, str(user.hashed_password)):
         raise HTTPException(status_code=400, detail="Invalid credentials")
