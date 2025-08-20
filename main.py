@@ -155,7 +155,16 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 @app.get("/api/servers")
 async def get_servers(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     servers = db.query(Server).filter(Server.owner_id == current_user.id).all()
-    return servers
+    return [
+        {
+            "id": server.id,
+            "name": server.name,
+            "description": server.description,
+            "owner_id": server.owner_id,
+            "created_at": server.created_at.isoformat() if server.created_at is not None else None
+        }
+        for server in servers
+    ]
 
 @app.post("/api/servers")
 async def create_server(server_data: ServerCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -179,7 +188,14 @@ async def create_server(server_data: ServerCreate, current_user: User = Depends(
     db.add(general_channel)
     db.commit()
     
-    return server
+    # Return server data as dict to ensure proper JSON serialization
+    return {
+        "id": server.id,
+        "name": server.name,
+        "description": server.description,
+        "owner_id": server.owner_id,
+        "created_at": server.created_at.isoformat() if server.created_at is not None else None
+    }
 
 @app.get("/api/servers/{server_id}/channels")
 async def get_channels(server_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -188,7 +204,17 @@ async def get_channels(server_id: int, current_user: User = Depends(get_current_
         raise HTTPException(status_code=404, detail="Server not found")
     
     channels = db.query(Channel).filter(Channel.server_id == server_id).all()
-    return channels
+    return [
+        {
+            "id": channel.id,
+            "name": channel.name,
+            "description": channel.description,
+            "channel_type": channel.channel_type,
+            "server_id": channel.server_id,
+            "created_at": channel.created_at.isoformat() if channel.created_at is not None else None
+        }
+        for channel in channels
+    ]
 
 @app.post("/api/servers/{server_id}/channels")
 async def create_channel(server_id: int, channel_data: ChannelCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -206,7 +232,15 @@ async def create_channel(server_id: int, channel_data: ChannelCreate, current_us
     db.commit()
     db.refresh(channel)
     
-    return channel
+    # Return channel data as dict to ensure proper JSON serialization
+    return {
+        "id": channel.id,
+        "name": channel.name,
+        "description": channel.description,
+        "channel_type": channel.channel_type,
+        "server_id": channel.server_id,
+        "created_at": channel.created_at.isoformat() if channel.created_at is not None else None
+    }
 
 @app.get("/api/channels/{channel_id}/messages")
 async def get_messages(channel_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
