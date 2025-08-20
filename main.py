@@ -165,7 +165,8 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 
 @app.get("/api/servers")
 async def get_servers(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    servers = db.query(Server).filter(Server.owner_id == current_user.id).all()
+    # Allow all authenticated users to see all servers
+    servers = db.query(Server).all()
     return [
         {
             "id": server.id,
