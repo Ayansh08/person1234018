@@ -210,7 +210,8 @@ async def create_server(server_data: ServerCreate, current_user: User = Depends(
 
 @app.get("/api/servers/{server_id}/channels")
 async def get_channels(server_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    server = db.query(Server).filter(Server.id == server_id, Server.owner_id == current_user.id).first()
+    # Allow all authenticated users to access any server
+    server = db.query(Server).filter(Server.id == server_id).first()
     if not server:
         raise HTTPException(status_code=404, detail="Server not found")
     
@@ -229,7 +230,8 @@ async def get_channels(server_id: int, current_user: User = Depends(get_current_
 
 @app.post("/api/servers/{server_id}/channels")
 async def create_channel(server_id: int, channel_data: ChannelCreate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    server = db.query(Server).filter(Server.id == server_id, Server.owner_id == current_user.id).first()
+    # Allow all authenticated users to create channels in any server
+    server = db.query(Server).filter(Server.id == server_id).first()
     if not server:
         raise HTTPException(status_code=404, detail="Server not found")
     
