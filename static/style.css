@@ -117,6 +117,19 @@ body {
     min-height: 1rem;
 }
 
+.auth-notice {
+    background: #2f3136;
+    border: 1px solid #4f545c;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 15px;
+}
+
+.auth-notice small {
+    color: #b9bbbe;
+    font-size: 12px;
+}
+
 /* Main Interface Styles */
 .main-screen {
     display: flex;

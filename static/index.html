@@ -29,8 +29,11 @@
                 <!-- Register Form -->
                 <form id="register-form" class="auth-form hidden" data-testid="form-register">
                     <h2>Create your account</h2>
+                    <div class="auth-notice">
+                        <small>Registration is restricted to authorized email addresses only.</small>
+                    </div>
                     <input type="text" id="register-username" placeholder="Username" required data-testid="input-register-username">
-                    <input type="email" id="register-email" placeholder="Email" required data-testid="input-register-email">
+                    <input type="email" id="register-email" placeholder="Authorized Email" required data-testid="input-register-email">
                     <input type="password" id="register-password" placeholder="Password" required data-testid="input-register-password">
                     <button type="submit" data-testid="button-register-submit">Register</button>
                     <div id="register-error" class="error-message" data-testid="text-register-error"></div>
