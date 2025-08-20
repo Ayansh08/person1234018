@@ -31,6 +31,9 @@ A real-time chat application with text messaging, voice chat, and server organiz
 
 ## Recent Changes
 - Initial project setup and planning (2025-08-20)
+- Fixed server creation API JSON serialization issue (2025-08-20)
+- Server and channel creation now working properly with proper JSON responses
+- Authentication system functioning correctly with JWT tokens
 
 ## Next Steps
 - Set up FastAPI project structure
