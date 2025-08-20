@@ -90,7 +90,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return user
 
 # Allowed email addresses
-ALLOWED_EMAILS = ["guptaay@htps.us", "patelry@htps.us"]
+ALLOWED_EMAILS = ["guptaay@htps.us", "patelry@htps.us", "ayanshg08@gmail.com"]
 
 # Routes
 @app.post("/api/auth/register")
