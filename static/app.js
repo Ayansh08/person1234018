@@ -1,0 +1,560 @@
+// Discord-like Chat App Frontend JavaScript
+
+class ChatApp {
+    constructor() {
+        this.token = localStorage.getItem('token');
+        this.user = null;
+        this.currentServer = null;
+        this.currentChannel = null;
+        this.socket = null;
+        this.servers = [];
+        this.channels = [];
+        
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        
+        if (this.token) {
+            this.loadUser();
+        } else {
+            this.showAuthScreen();
+        }
+    }
+
+    setupEventListeners() {
+        // Auth tabs
+        document.getElementById('login-tab').addEventListener('click', () => this.switchTab('login'));
+        document.getElementById('register-tab').addEventListener('click', () => this.switchTab('register'));
+
+        // Auth forms
+        document.getElementById('login-form').addEventListener('submit', (e) => this.handleLogin(e));
+        document.getElementById('register-form').addEventListener('submit', (e) => this.handleRegister(e));
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+
+        // Create server/channel
+        document.getElementById('create-server-btn').addEventListener('click', () => this.showCreateServerModal());
+        document.getElementById('create-channel-btn').addEventListener('click', () => this.showCreateChannelModal());
+
+        // Message form
+        document.getElementById('message-form').addEventListener('submit', (e) => this.sendMessage(e));
+
+        // Modal handlers
+        document.getElementById('create-server-form').addEventListener('submit', (e) => this.createServer(e));
+        document.getElementById('create-channel-form').addEventListener('submit', (e) => this.createChannel(e));
+        document.getElementById('cancel-server').addEventListener('click', () => this.hideModal('create-server-modal'));
+        document.getElementById('cancel-channel').addEventListener('click', () => this.hideModal('create-channel-modal'));
+
+        // Voice controls (placeholder)
+        document.getElementById('mute-btn').addEventListener('click', () => this.toggleMute());
+        document.getElementById('deafen-btn').addEventListener('click', () => this.toggleDeafen());
+        document.getElementById('leave-voice-btn').addEventListener('click', () => this.leaveVoice());
+
+        // Click outside modal to close
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.add('hidden');
+            }
+        });
+    }
+
+    switchTab(tab) {
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        if (tab === 'login') {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        } else {
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        }
+    }
+
+    async makeRequest(url, options = {}) {
+        const defaultOptions = {
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        };
+
+        if (this.token) {
+            defaultOptions.headers['Authorization'] = `Bearer ${this.token}`;
+        }
+
+        const response = await fetch(url, { ...defaultOptions, ...options });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'Request failed');
+        }
+
+        return data;
+    }
+
+    async handleLogin(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const errorDiv = document.getElementById('login-error');
+
+        try {
+            const data = await this.makeRequest('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email, password }),
+            });
+
+            this.token = data.access_token;
+            this.user = data.user;
+            localStorage.setItem('token', this.token);
+            
+            this.showMainScreen();
+            this.loadServers();
+        } catch (error) {
+            errorDiv.textContent = error.message;
+        }
+    }
+
+    async handleRegister(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('register-username').value;
+        const email = document.getElementById('register-email').value;
+        const password = document.getElementById('register-password').value;
+        const errorDiv = document.getElementById('register-error');
+
+        try {
+            const data = await this.makeRequest('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, email, password }),
+            });
+
+            this.token = data.access_token;
+            this.user = data.user;
+            localStorage.setItem('token', this.token);
+            
+            this.showMainScreen();
+            this.loadServers();
+        } catch (error) {
+            errorDiv.textContent = error.message;
+        }
+    }
+
+    async loadUser() {
+        try {
+            this.user = await this.makeRequest('/api/user/me');
+            this.showMainScreen();
+            this.loadServers();
+        } catch (error) {
+            this.logout();
+        }
+    }
+
+    logout() {
+        this.token = null;
+        this.user = null;
+        this.currentServer = null;
+        this.currentChannel = null;
+        localStorage.removeItem('token');
+        
+        if (this.socket) {
+            this.socket.close();
+            this.socket = null;
+        }
+        
+        this.showAuthScreen();
+    }
+
+    showAuthScreen() {
+        document.getElementById('auth-screen').classList.remove('hidden');
+        document.getElementById('main-screen').classList.add('hidden');
+    }
+
+    showMainScreen() {
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('main-screen').classList.remove('hidden');
+        
+        // Update user info
+        document.querySelector('.username').textContent = this.user.username;
+        const avatar = document.querySelector('.user-avatar');
+        avatar.textContent = this.user.username.charAt(0).toUpperCase();
+    }
+
+    async loadServers() {
+        try {
+            this.servers = await this.makeRequest('/api/servers');
+            this.renderServers();
+        } catch (error) {
+            console.error('Error loading servers:', error);
+        }
+    }
+
+    renderServers() {
+        const serversList = document.getElementById('servers-list');
+        serversList.innerHTML = '';
+
+        this.servers.forEach(server => {
+            const serverItem = document.createElement('div');
+            serverItem.className = 'server-item';
+            serverItem.setAttribute('data-testid', `server-item-${server.id}`);
+            serverItem.innerHTML = `
+                <span class="server-name">${server.name}</span>
+            `;
+            
+            serverItem.addEventListener('click', () => this.selectServer(server));
+            serversList.appendChild(serverItem);
+        });
+    }
+
+    async selectServer(server) {
+        this.currentServer = server;
+        
+        // Update active server
+        document.querySelectorAll('.server-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.querySelector(`[data-testid="server-item-${server.id}"]`).classList.add('active');
+
+        // Load channels
+        await this.loadChannels(server.id);
+        
+        // Clear current channel
+        this.currentChannel = null;
+        this.updateChatHeader();
+    }
+
+    async loadChannels(serverId) {
+        try {
+            this.channels = await this.makeRequest(`/api/servers/${serverId}/channels`);
+            this.renderChannels();
+        } catch (error) {
+            console.error('Error loading channels:', error);
+        }
+    }
+
+    renderChannels() {
+        const channelsList = document.getElementById('channels-list');
+        channelsList.innerHTML = '';
+
+        this.channels.forEach(channel => {
+            const channelItem = document.createElement('div');
+            channelItem.className = 'channel-item';
+            channelItem.setAttribute('data-testid', `channel-item-${channel.id}`);
+            
+            const typeIcon = channel.channel_type === 'voice' ? '🔊' : '#';
+            channelItem.innerHTML = `
+                <span class="channel-type">${typeIcon}</span>
+                <span class="channel-name">${channel.name}</span>
+            `;
+            
+            channelItem.addEventListener('click', () => this.selectChannel(channel));
+            channelsList.appendChild(channelItem);
+        });
+    }
+
+    async selectChannel(channel) {
+        this.currentChannel = channel;
+        
+        // Update active channel
+        document.querySelectorAll('.channel-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.querySelector(`[data-testid="channel-item-${channel.id}"]`).classList.add('active');
+
+        this.updateChatHeader();
+        
+        if (channel.channel_type === 'text') {
+            this.connectToTextChannel(channel.id);
+            this.loadMessages(channel.id);
+            this.enableMessageInput();
+            this.hideVoicePanel();
+        } else if (channel.channel_type === 'voice') {
+            this.joinVoiceChannel(channel);
+            this.disableMessageInput();
+            this.showVoicePanel();
+        }
+    }
+
+    updateChatHeader() {
+        const header = document.getElementById('current-channel');
+        if (this.currentChannel) {
+            const typeIcon = this.currentChannel.channel_type === 'voice' ? '🔊' : '#';
+            header.textContent = `${typeIcon} ${this.currentChannel.name}`;
+        } else {
+            header.textContent = 'Select a channel';
+        }
+    }
+
+    enableMessageInput() {
+        const input = document.getElementById('message-input');
+        const button = document.querySelector('#message-form button');
+        
+        input.disabled = false;
+        button.disabled = false;
+        input.placeholder = `Message #${this.currentChannel.name}`;
+    }
+
+    disableMessageInput() {
+        const input = document.getElementById('message-input');
+        const button = document.querySelector('#message-form button');
+        
+        input.disabled = true;
+        button.disabled = true;
+        input.placeholder = 'Voice channels don\'t support text messages';
+    }
+
+    connectToTextChannel(channelId) {
+        if (this.socket) {
+            this.socket.close();
+        }
+
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const host = window.location.host;
+        this.socket = new WebSocket(`${protocol}//${host}/ws/${channelId}?token=${this.token}`);
+
+        this.socket.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            if (message.type === 'message') {
+                this.addMessage(message);
+            }
+        };
+
+        this.socket.onclose = () => {
+            console.log('WebSocket connection closed');
+        };
+
+        this.socket.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
+    }
+
+    async loadMessages(channelId) {
+        try {
+            const messages = await this.makeRequest(`/api/channels/${channelId}/messages`);
+            this.renderMessages(messages);
+        } catch (error) {
+            console.error('Error loading messages:', error);
+        }
+    }
+
+    renderMessages(messages) {
+        const container = document.getElementById('messages-container');
+        container.innerHTML = '';
+
+        messages.forEach(message => {
+            this.addMessage(message, false);
+        });
+
+        this.scrollToBottom();
+    }
+
+    addMessage(message, scroll = true) {
+        const container = document.getElementById('messages-container');
+        
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message';
+        messageDiv.setAttribute('data-testid', `message-${message.id}`);
+        
+        const date = new Date(message.created_at);
+        const timeString = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        messageDiv.innerHTML = `
+            <div class="message-avatar" data-testid="avatar-${message.user.id}">
+                ${message.user.username.charAt(0).toUpperCase()}
+            </div>
+            <div class="message-content">
+                <div class="message-header">
+                    <span class="message-author" data-testid="author-${message.id}">${message.user.username}</span>
+                    <span class="message-time" data-testid="time-${message.id}">${timeString}</span>
+                </div>
+                <div class="message-text" data-testid="text-${message.id}">${message.content}</div>
+            </div>
+        `;
+        
+        container.appendChild(messageDiv);
+        
+        if (scroll) {
+            this.scrollToBottom();
+        }
+    }
+
+    scrollToBottom() {
+        const container = document.getElementById('messages-container');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    sendMessage(e) {
+        e.preventDefault();
+        
+        const input = document.getElementById('message-input');
+        const content = input.value.trim();
+        
+        if (!content || !this.socket || !this.currentChannel) return;
+        
+        this.socket.send(JSON.stringify({
+            type: 'message',
+            content: content
+        }));
+        
+        input.value = '';
+    }
+
+    showCreateServerModal() {
+        document.getElementById('create-server-modal').classList.remove('hidden');
+        document.getElementById('server-name').focus();
+    }
+
+    showCreateChannelModal() {
+        if (!this.currentServer) {
+            alert('Please select a server first');
+            return;
+        }
+        document.getElementById('create-channel-modal').classList.remove('hidden');
+        document.getElementById('channel-name').focus();
+    }
+
+    hideModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+    }
+
+    async createServer(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('server-name').value.trim();
+        const description = document.getElementById('server-description').value.trim();
+        
+        if (!name) return;
+        
+        try {
+            const server = await this.makeRequest('/api/servers', {
+                method: 'POST',
+                body: JSON.stringify({ name, description }),
+            });
+            
+            this.servers.push(server);
+            this.renderServers();
+            this.hideModal('create-server-modal');
+            
+            // Clear form
+            document.getElementById('server-name').value = '';
+            document.getElementById('server-description').value = '';
+        } catch (error) {
+            alert('Error creating server: ' + error.message);
+        }
+    }
+
+    async createChannel(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('channel-name').value.trim();
+        const channelType = document.getElementById('channel-type').value;
+        
+        if (!name || !this.currentServer) return;
+        
+        try {
+            const channel = await this.makeRequest(`/api/servers/${this.currentServer.id}/channels`, {
+                method: 'POST',
+                body: JSON.stringify({ name, channel_type: channelType }),
+            });
+            
+            this.channels.push(channel);
+            this.renderChannels();
+            this.hideModal('create-channel-modal');
+            
+            // Clear form
+            document.getElementById('channel-name').value = '';
+            document.getElementById('channel-type').value = 'text';
+        } catch (error) {
+            alert('Error creating channel: ' + error.message);
+        }
+    }
+
+    joinVoiceChannel(channel) {
+        // Voice chat functionality would be implemented here using WebRTC
+        console.log('Joining voice channel:', channel.name);
+        // For now, just show a placeholder
+        this.clearMessages();
+        this.addVoiceChannelMessage(channel.name);
+    }
+
+    showVoicePanel() {
+        document.getElementById('voice-panel').classList.remove('hidden');
+        
+        // Add current user to voice users list
+        const voiceUsers = document.getElementById('voice-users');
+        voiceUsers.innerHTML = `
+            <div class="voice-user" data-testid="voice-user-${this.user.id}">
+                <div class="voice-user-avatar">${this.user.username.charAt(0).toUpperCase()}</div>
+                <div class="voice-user-name">${this.user.username}</div>
+            </div>
+        `;
+    }
+
+    hideVoicePanel() {
+        document.getElementById('voice-panel').classList.add('hidden');
+    }
+
+    clearMessages() {
+        document.getElementById('messages-container').innerHTML = '';
+    }
+
+    addVoiceChannelMessage(channelName) {
+        const container = document.getElementById('messages-container');
+        container.innerHTML = `
+            <div class="welcome-message" data-testid="voice-channel-message">
+                🔊 Connected to voice channel: ${channelName}
+                <br><br>
+                Voice chat functionality would be implemented here using WebRTC for real-time audio communication.
+                <br><br>
+                Use the voice controls on the right to mute/unmute your microphone and speakers.
+            </div>
+        `;
+    }
+
+    toggleMute() {
+        const muteBtn = document.getElementById('mute-btn');
+        muteBtn.classList.toggle('active');
+        // In a real implementation, this would mute/unmute the microphone
+        console.log('Microphone', muteBtn.classList.contains('active') ? 'muted' : 'unmuted');
+    }
+
+    toggleDeafen() {
+        const deafenBtn = document.getElementById('deafen-btn');
+        deafenBtn.classList.toggle('active');
+        // In a real implementation, this would mute/unmute audio output
+        console.log('Audio', deafenBtn.classList.contains('active') ? 'deafened' : 'enabled');
+    }
+
+    leaveVoice() {
+        this.hideVoicePanel();
+        // In a real implementation, this would disconnect from the voice channel
+        console.log('Left voice channel');
+        
+        // If we were in a voice channel, go back to text mode
+        if (this.currentChannel && this.currentChannel.channel_type === 'voice') {
+            this.clearMessages();
+            document.getElementById('messages-container').innerHTML = `
+                <div class="welcome-message" data-testid="text-select-channel">
+                    Select a text channel to start chatting.
+                </div>
+            `;
+            this.disableMessageInput();
+            document.getElementById('current-channel').textContent = 'Select a channel';
+        }
+    }
+}
+
+// Initialize the app when the page loads
+document.addEventListener('DOMContentLoaded', () => {
+    new ChatApp();
+});

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord-like Chat App</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Login/Register Screen -->
+        <div id="auth-screen" class="auth-screen">
+            <div class="auth-container">
+                <h1>Welcome to ChatApp</h1>
+                <div class="auth-tabs">
+                    <button id="login-tab" class="tab-button active" data-testid="button-login-tab">Login</button>
+                    <button id="register-tab" class="tab-button" data-testid="button-register-tab">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form" data-testid="form-login">
+                    <h2>Login to your account</h2>
+                    <input type="email" id="login-email" placeholder="Email" required data-testid="input-login-email">
+                    <input type="password" id="login-password" placeholder="Password" required data-testid="input-login-password">
+                    <button type="submit" data-testid="button-login-submit">Login</button>
+                    <div id="login-error" class="error-message" data-testid="text-login-error"></div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form hidden" data-testid="form-register">
+                    <h2>Create your account</h2>
+                    <input type="text" id="register-username" placeholder="Username" required data-testid="input-register-username">
+                    <input type="email" id="register-email" placeholder="Email" required data-testid="input-register-email">
+                    <input type="password" id="register-password" placeholder="Password" required data-testid="input-register-password">
+                    <button type="submit" data-testid="button-register-submit">Register</button>
+                    <div id="register-error" class="error-message" data-testid="text-register-error"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Chat Interface -->
+        <div id="main-screen" class="main-screen hidden">
+            <div class="sidebar">
+                <div class="user-info" data-testid="section-user-info">
+                    <div class="user-avatar" data-testid="img-user-avatar"></div>
+                    <div class="user-details">
+                        <div class="username" data-testid="text-current-username"></div>
+                        <div class="user-status">Online</div>
+                    </div>
+                    <button id="logout-btn" class="logout-btn" data-testid="button-logout">Logout</button>
+                </div>
+
+                <div class="servers-section">
+                    <div class="section-header">
+                        <h3>Servers</h3>
+                        <button id="create-server-btn" class="create-btn" data-testid="button-create-server">+</button>
+                    </div>
+                    <div id="servers-list" class="servers-list" data-testid="list-servers"></div>
+                </div>
+
+                <div class="channels-section">
+                    <div class="section-header">
+                        <h3>Channels</h3>
+                        <button id="create-channel-btn" class="create-btn" data-testid="button-create-channel">+</button>
+                    </div>
+                    <div id="channels-list" class="channels-list" data-testid="list-channels"></div>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div class="chat-header" data-testid="section-chat-header">
+                    <h2 id="current-channel" data-testid="text-current-channel">Select a channel</h2>
+                </div>
+
+                <div id="messages-container" class="messages-container" data-testid="section-messages">
+                    <div class="welcome-message" data-testid="text-welcome-message">
+                        Welcome! Select a channel to start chatting.
+                    </div>
+                </div>
+
+                <div class="message-input-container">
+                    <form id="message-form" class="message-form" data-testid="form-message">
+                        <input type="text" id="message-input" placeholder="Type a message..." disabled data-testid="input-message">
+                        <button type="submit" disabled data-testid="button-send-message">Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Chat Panel -->
+        <div id="voice-panel" class="voice-panel hidden" data-testid="section-voice-panel">
+            <div class="voice-header">
+                <h3>Voice Channel</h3>
+                <button id="leave-voice-btn" class="leave-voice-btn" data-testid="button-leave-voice">Leave</button>
+            </div>
+            <div class="voice-controls">
+                <button id="mute-btn" class="voice-control-btn" data-testid="button-mute">🎤</button>
+                <button id="deafen-btn" class="voice-control-btn" data-testid="button-deafen">🔊</button>
+            </div>
+            <div id="voice-users" class="voice-users" data-testid="list-voice-users"></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="create-server-modal" class="modal hidden" data-testid="modal-create-server">
+        <div class="modal-content">
+            <h3>Create Server</h3>
+            <form id="create-server-form" data-testid="form-create-server">
+                <input type="text" id="server-name" placeholder="Server Name" required data-testid="input-server-name">
+                <textarea id="server-description" placeholder="Server Description" data-testid="input-server-description"></textarea>
+                <div class="modal-buttons">
+                    <button type="button" id="cancel-server" data-testid="button-cancel-server">Cancel</button>
+                    <button type="submit" data-testid="button-submit-server">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="create-channel-modal" class="modal hidden" data-testid="modal-create-channel">
+        <div class="modal-content">
+            <h3>Create Channel</h3>
+            <form id="create-channel-form" data-testid="form-create-channel">
+                <input type="text" id="channel-name" placeholder="Channel Name" required data-testid="input-channel-name">
+                <select id="channel-type" data-testid="select-channel-type">
+                    <option value="text">Text Channel</option>
+                    <option value="voice">Voice Channel</option>
+                </select>
+                <div class="modal-buttons">
+                    <button type="button" id="cancel-channel" data-testid="button-cancel-channel">Cancel</button>
+                    <button type="submit" data-testid="button-submit-channel">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
