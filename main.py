@@ -277,6 +277,33 @@ async def get_messages(channel_id: int, current_user: User = Depends(get_current
     
     return result
 
+@app.websocket("/voice/{channel_id}")
+async def voice_websocket_endpoint(websocket: WebSocket, channel_id: int, token: Optional[str] = None):
+    if not token:
+        await websocket.close(code=4001, reason="No token provided")
+        return
+    
+    payload = verify_token(token)
+    if payload is None:
+        await websocket.close(code=4001, reason="Invalid token")
+        return
+    
+    user_id = payload.get("user_id")
+    if not user_id:
+        await websocket.close(code=4001, reason="Invalid user ID")
+        return
+    
+    await websocket.accept()
+    
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Forward WebRTC signaling data to other users in the voice channel
+            # For now, just echo back (would need proper peer-to-peer signaling)
+            await websocket.send_text(data)
+    except WebSocketDisconnect:
+        pass
+
 @app.websocket("/ws/{channel_id}")
 async def websocket_endpoint(websocket: WebSocket, channel_id: int, token: Optional[str] = None, db: Session = Depends(get_db)):
     if not token:

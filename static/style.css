@@ -301,6 +301,46 @@ body {
     margin-top: 2rem;
 }
 
+/* Voice Status Styles */
+#voice-status {
+    color: #57f287;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.voice-info {
+    color: #b9bbbe;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 1rem;
+}
+
+.voice-info::before {
+    content: "ℹ️ ";
+    margin-right: 0.5rem;
+}
+
+/* Voice control button animations */
+.voice-control-btn {
+    transition: all 0.2s ease;
+}
+
+.voice-control-btn.active {
+    background: #ed4245;
+    transform: scale(0.95);
+}
+
+/* Microphone access notification */
+.mic-permission-notice {
+    background: rgba(87, 242, 135, 0.1);
+    border: 1px solid #57f287;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    color: #57f287;
+    text-align: center;
+}
+
 .message {
     display: flex;
     gap: 0.8rem;
