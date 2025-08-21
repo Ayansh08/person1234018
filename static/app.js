@@ -1,4 +1,4 @@
-// Discord-like Chat App Frontend JavaScript
+// Google Classroom & Discord-like Chat App Frontend JavaScript
 
 class ChatApp {
     constructor() {
@@ -9,6 +9,7 @@ class ChatApp {
         this.socket = null;
         this.servers = [];
         this.channels = [];
+        this.classroomMode = true;  // Start in Google Classroom mode
         
         // WebRTC voice chat properties
         this.localStream = null;
@@ -22,11 +23,82 @@ class ChatApp {
 
     init() {
         this.setupEventListeners();
+        this.setupClassroomEventListeners();
         
-        if (this.token) {
+        if (this.classroomMode) {
+            this.showClassroomScreen();
+        } else if (this.token) {
             this.loadUser();
         } else {
             this.showAuthScreen();
+        }
+    }
+
+    setupClassroomEventListeners() {
+        // Google Classroom interface event listeners
+        document.getElementById('menu-btn')?.addEventListener('click', () => this.toggleSidebar());
+        document.getElementById('add-class-btn')?.addEventListener('click', () => this.showJoinClassModal());
+        document.getElementById('close-modal')?.addEventListener('click', () => this.hideJoinClassModal());
+        document.getElementById('cancel-join')?.addEventListener('click', () => this.hideJoinClassModal());
+        document.getElementById('join-class')?.addEventListener('click', () => this.handleJoinClass());
+        
+        // Handle special class code
+        document.getElementById('class-code')?.addEventListener('input', (e) => {
+            const joinBtn = document.getElementById('join-class');
+            joinBtn.disabled = e.target.value.trim() === '';
+        });
+    }
+
+    showClassroomScreen() {
+        document.getElementById('classroom-screen')?.classList.remove('hidden');
+        document.getElementById('auth-screen')?.classList.add('hidden');
+        document.getElementById('main-screen')?.classList.add('hidden');
+        document.body.classList.remove('discord-mode');
+    }
+
+    toggleSidebar() {
+        const sidebar = document.getElementById('classroom-sidebar');
+        const main = document.querySelector('.classroom-main');
+        
+        if (sidebar.classList.contains('hidden')) {
+            sidebar.classList.remove('hidden');
+            main.classList.add('sidebar-open');
+        } else {
+            sidebar.classList.add('hidden');
+            main.classList.remove('sidebar-open');
+        }
+    }
+
+    showJoinClassModal() {
+        document.getElementById('join-class-modal').classList.remove('hidden');
+        document.getElementById('class-code').focus();
+    }
+
+    hideJoinClassModal() {
+        document.getElementById('join-class-modal').classList.add('hidden');
+        document.getElementById('class-code').value = '';
+        document.getElementById('join-class').disabled = true;
+    }
+
+    async handleJoinClass() {
+        const classCode = document.getElementById('class-code').value.trim();
+        
+        // Special code to unlock Discord chat app
+        if (classCode === 'person1234018') {
+            this.classroomMode = false;
+            document.body.classList.add('discord-mode');
+            this.hideJoinClassModal();
+            document.getElementById('classroom-screen').classList.add('hidden');
+            
+            // Check if user is already logged into Discord
+            if (this.token) {
+                await this.loadUser();
+            } else {
+                this.showAuthScreen();
+            }
+        } else {
+            // Handle regular class codes (show error for demo)
+            alert('Invalid class code. Please check with your teacher.');
         }
     }
 
@@ -192,11 +264,13 @@ class ChatApp {
     }
 
     showAuthScreen() {
+        document.getElementById('classroom-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
         document.getElementById('main-screen').classList.add('hidden');
     }
 
     showMainScreen() {
+        document.getElementById('classroom-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.add('hidden');
         document.getElementById('main-screen').classList.remove('hidden');
         
