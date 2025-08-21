@@ -256,6 +256,59 @@ async def create_channel(server_id: int, channel_data: ChannelCreate, current_us
         "created_at": channel.created_at.isoformat() if channel.created_at is not None else None
     }
 
+@app.patch("/api/servers/{server_id}")
+async def rename_server(server_id: int, server_data: dict, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    server = db.query(Server).filter(Server.id == server_id).first()
+    if not server:
+        raise HTTPException(status_code=404, detail="Server not found")
+    
+    if "name" in server_data:
+        server.name = server_data["name"]
+    
+    db.commit()
+    db.refresh(server)
+    
+    return {
+        "id": server.id,
+        "name": server.name,
+        "description": server.description,
+        "owner_id": server.owner_id,
+        "created_at": server.created_at.isoformat() if server.created_at is not None else None
+    }
+
+@app.patch("/api/channels/{channel_id}")
+async def rename_channel(channel_id: int, channel_data: dict, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    channel = db.query(Channel).filter(Channel.id == channel_id).first()
+    if not channel:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    
+    if "name" in channel_data:
+        channel.name = channel_data["name"]
+    
+    db.commit()
+    db.refresh(channel)
+    
+    return {
+        "id": channel.id,
+        "name": channel.name,
+        "description": channel.description,
+        "channel_type": channel.channel_type,
+        "server_id": channel.server_id,
+        "created_at": channel.created_at.isoformat() if channel.created_at is not None else None
+    }
+
+@app.delete("/api/channels/{channel_id}/messages")
+async def clear_channel_messages(channel_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    channel = db.query(Channel).filter(Channel.id == channel_id).first()
+    if not channel:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    
+    # Delete all messages in the channel
+    db.query(Message).filter(Message.channel_id == channel_id).delete()
+    db.commit()
+    
+    return {"message": "Channel history cleared successfully"}
+
 @app.get("/api/channels/{channel_id}/messages")
 async def get_messages(channel_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     messages = db.query(Message).filter(Message.channel_id == channel_id).order_by(Message.created_at.desc()).limit(50).all()

@@ -65,6 +65,15 @@ class ChatApp {
             if (e.target.classList.contains('modal')) {
                 e.target.classList.add('hidden');
             }
+            // Hide context menu when clicking elsewhere
+            this.hideContextMenu();
+        });
+
+        // Prevent context menu on right click
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.closest('.server-item') || e.target.closest('.channel-item')) {
+                e.preventDefault();
+            }
         });
     }
 
@@ -219,6 +228,10 @@ class ChatApp {
             `;
             
             serverItem.addEventListener('click', () => this.selectServer(server));
+            serverItem.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                this.showServerContextMenu(e, server);
+            });
             serversList.appendChild(serverItem);
         });
     }
@@ -265,6 +278,10 @@ class ChatApp {
             `;
             
             channelItem.addEventListener('click', () => this.selectChannel(channel));
+            channelItem.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                this.showChannelContextMenu(e, channel);
+            });
             channelsList.appendChild(channelItem);
         });
     }
@@ -781,6 +798,149 @@ class ChatApp {
             `;
             this.disableMessageInput();
             document.getElementById('current-channel').textContent = 'Select a channel';
+        }
+    }
+
+    showServerContextMenu(event, server) {
+        this.hideContextMenu();
+        
+        const contextMenu = document.createElement('div');
+        contextMenu.className = 'context-menu';
+        contextMenu.id = 'server-context-menu';
+        contextMenu.style.left = event.clientX + 'px';
+        contextMenu.style.top = event.clientY + 'px';
+        
+        contextMenu.innerHTML = `
+            <div class="context-menu-item" data-action="rename-server">
+                ✏️ Rename Server
+            </div>
+        `;
+        
+        document.body.appendChild(contextMenu);
+        
+        // Add event listeners
+        contextMenu.addEventListener('click', (e) => {
+            const action = e.target.getAttribute('data-action');
+            if (action === 'rename-server') {
+                this.renameServer(server);
+            }
+            this.hideContextMenu();
+        });
+    }
+
+    showChannelContextMenu(event, channel) {
+        this.hideContextMenu();
+        
+        const contextMenu = document.createElement('div');
+        contextMenu.className = 'context-menu';
+        contextMenu.id = 'channel-context-menu';
+        contextMenu.style.left = event.clientX + 'px';
+        contextMenu.style.top = event.clientY + 'px';
+        
+        contextMenu.innerHTML = `
+            <div class="context-menu-item" data-action="rename-channel">
+                ✏️ Rename Channel
+            </div>
+            <div class="context-menu-item danger" data-action="clear-history">
+                🗑️ Clear Chat History
+            </div>
+        `;
+        
+        document.body.appendChild(contextMenu);
+        
+        // Add event listeners
+        contextMenu.addEventListener('click', (e) => {
+            const action = e.target.getAttribute('data-action');
+            if (action === 'rename-channel') {
+                this.renameChannel(channel);
+            } else if (action === 'clear-history') {
+                this.clearChannelHistory(channel);
+            }
+            this.hideContextMenu();
+        });
+    }
+
+    hideContextMenu() {
+        const existingMenu = document.querySelector('.context-menu');
+        if (existingMenu) {
+            existingMenu.remove();
+        }
+    }
+
+    async renameServer(server) {
+        const newName = prompt(`Rename server "${server.name}":`, server.name);
+        if (!newName || newName.trim() === '' || newName === server.name) return;
+        
+        try {
+            const updatedServer = await this.makeRequest(`/api/servers/${server.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ name: newName.trim() }),
+            });
+            
+            // Update local server list
+            const serverIndex = this.servers.findIndex(s => s.id === server.id);
+            if (serverIndex !== -1) {
+                this.servers[serverIndex] = updatedServer;
+                this.renderServers();
+            }
+            
+            console.log(`Server renamed to: ${newName}`);
+        } catch (error) {
+            alert('Error renaming server: ' + error.message);
+        }
+    }
+
+    async renameChannel(channel) {
+        const newName = prompt(`Rename channel "${channel.name}":`, channel.name);
+        if (!newName || newName.trim() === '' || newName === channel.name) return;
+        
+        try {
+            const updatedChannel = await this.makeRequest(`/api/channels/${channel.id}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ name: newName.trim() }),
+            });
+            
+            // Update local channel list
+            const channelIndex = this.channels.findIndex(c => c.id === channel.id);
+            if (channelIndex !== -1) {
+                this.channels[channelIndex] = updatedChannel;
+                this.renderChannels();
+            }
+            
+            // Update header if this is current channel
+            if (this.currentChannel && this.currentChannel.id === channel.id) {
+                this.currentChannel = updatedChannel;
+                this.updateChatHeader();
+            }
+            
+            console.log(`Channel renamed to: ${newName}`);
+        } catch (error) {
+            alert('Error renaming channel: ' + error.message);
+        }
+    }
+
+    async clearChannelHistory(channel) {
+        const confirmation = confirm(`Are you sure you want to delete all chat history in #${channel.name}? This action cannot be undone.`);
+        if (!confirmation) return;
+        
+        try {
+            await this.makeRequest(`/api/channels/${channel.id}/messages`, {
+                method: 'DELETE',
+            });
+            
+            // Clear messages from UI if this is the current channel
+            if (this.currentChannel && this.currentChannel.id === channel.id) {
+                this.clearMessages();
+                document.getElementById('messages-container').innerHTML = `
+                    <div class="welcome-message">
+                        Chat history cleared for #${channel.name}
+                    </div>
+                `;
+            }
+            
+            console.log(`Chat history cleared for channel: ${channel.name}`);
+        } catch (error) {
+            alert('Error clearing chat history: ' + error.message);
         }
     }
 }
