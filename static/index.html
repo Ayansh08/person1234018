@@ -23,13 +23,18 @@
                     <span class="classroom-title">Classroom</span>
                 </div>
                 <div class="header-right">
-                    <button id="add-class-btn" class="add-class-button" data-testid="button-add-class">
+                    <button class="google-apps-button" title="Google apps">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM16,6c0,1.1 0.9,2 2,2s2,-0.9 2,-2 -0.9,-2 -2,-2 -2,0.9 -2,2zM12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z"/>
+                        </svg>
+                    </button>
+                    <button id="add-class-btn" class="add-class-button" data-testid="button-add-class" title="Join or create class">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
                         </svg>
                     </button>
                     <div class="user-profile">
-                        <div class="profile-avatar">U</div>
+                        <div class="profile-avatar" title="Your account">U</div>
                     </div>
                 </div>
             </header>
@@ -74,17 +79,54 @@
 
                     <div class="classes-section">
                         <div class="section-header">
-                            <h2>Classes</h2>
+                            <h2>Classes for you</h2>
                         </div>
                         <div class="classes-grid">
                             <div class="class-card">
-                                <div class="class-header" style="background-color: #1976d2;">
-                                    <h3>Sample Class</h3>
-                                    <p>Demo Teacher</p>
+                                <div class="class-header" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);">
+                                    <h3>Computer Science</h3>
+                                    <p>Mr. Johnson</p>
                                 </div>
                                 <div class="class-body">
-                                    <p>Click "+" to add a real class</p>
+                                    <p>No work due soon</p>
+                                    <div class="class-footer">
+                                        <span class="class-code">Code: CS101</span>
+                                    </div>
                                 </div>
+                            </div>
+                            
+                            <div class="class-card">
+                                <div class="class-header" style="background: linear-gradient(135deg, #0f9d58 0%, #0b8043 100%);">
+                                    <h3>Mathematics</h3>
+                                    <p>Ms. Davis</p>
+                                </div>
+                                <div class="class-body">
+                                    <p>Homework due tomorrow</p>
+                                    <div class="class-footer">
+                                        <span class="class-code">Code: MATH201</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="class-card">
+                                <div class="class-header" style="background: linear-gradient(135deg, #f4b400 0%, #ea8600 100%);">
+                                    <h3>English Literature</h3>
+                                    <p>Dr. Smith</p>
+                                </div>
+                                <div class="class-body">
+                                    <p>Essay due next week</p>
+                                    <div class="class-footer">
+                                        <span class="class-code">Code: ENG301</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="todo-section">
+                            <h2>To-do</h2>
+                            <div class="todo-content">
+                                <p>All caught up!</p>
+                                <p class="todo-subtitle">No work due soon</p>
                             </div>
                         </div>
                     </div>
