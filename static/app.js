@@ -10,6 +10,13 @@ class ChatApp {
         this.servers = [];
         this.channels = [];
         
+        // WebRTC voice chat properties
+        this.localStream = null;
+        this.peerConnection = null;
+        this.voiceSocket = null;
+        this.isMuted = false;
+        this.isDeafened = false;
+        
         this.init();
     }
 
@@ -479,12 +486,28 @@ class ChatApp {
         }
     }
 
-    joinVoiceChannel(channel) {
-        // Voice chat functionality would be implemented here using WebRTC
+    async joinVoiceChannel(channel) {
         console.log('Joining voice channel:', channel.name);
-        // For now, just show a placeholder
         this.clearMessages();
         this.addVoiceChannelMessage(channel.name);
+        
+        try {
+            // Request microphone access
+            this.localStream = await navigator.mediaDevices.getUserMedia({ 
+                audio: true, 
+                video: false 
+            });
+            
+            // Initialize WebRTC connection
+            this.initWebRTC(channel.id);
+            
+            // Update UI to show we're connected
+            this.updateVoiceStatus('Connected to voice channel');
+            
+        } catch (error) {
+            console.error('Error accessing microphone:', error);
+            this.updateVoiceStatus('Failed to access microphone. Please check permissions.');
+        }
     }
 
     showVoicePanel() {
@@ -512,34 +535,158 @@ class ChatApp {
         const container = document.getElementById('messages-container');
         container.innerHTML = `
             <div class="welcome-message" data-testid="voice-channel-message">
-                🔊 Connected to voice channel: ${channelName}
+                🔊 Voice Channel: ${channelName}
                 <br><br>
-                Voice chat functionality would be implemented here using WebRTC for real-time audio communication.
-                <br><br>
-                Use the voice controls on the right to mute/unmute your microphone and speakers.
+                <div id="voice-status">Connecting to voice channel...</div>
+                <br>
+                <div class="voice-info">
+                    • Speak into your microphone to communicate
+                    • Use the controls on the right to mute/unmute
+                    • Grant microphone permissions when prompted
+                </div>
             </div>
         `;
     }
 
+    initWebRTC(channelId) {
+        // Create peer connection with STUN servers for NAT traversal
+        this.peerConnection = new RTCPeerConnection({
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        });
+
+        // Add local audio stream to peer connection
+        if (this.localStream) {
+            this.localStream.getAudioTracks().forEach(track => {
+                this.peerConnection.addTrack(track, this.localStream);
+            });
+        }
+
+        // Handle remote audio stream
+        this.peerConnection.ontrack = (event) => {
+            const remoteAudio = document.getElementById('remote-audio') || this.createRemoteAudioElement();
+            remoteAudio.srcObject = event.streams[0];
+        };
+
+        // Connect to voice WebSocket for signaling
+        this.connectToVoiceChannel(channelId);
+    }
+
+    createRemoteAudioElement() {
+        const audio = document.createElement('audio');
+        audio.id = 'remote-audio';
+        audio.autoplay = true;
+        document.body.appendChild(audio);
+        return audio;
+    }
+
+    connectToVoiceChannel(channelId) {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const host = window.location.host;
+        this.voiceSocket = new WebSocket(`${protocol}//${host}/voice/${channelId}?token=${this.token}`);
+
+        this.voiceSocket.onopen = () => {
+            console.log('Voice WebSocket connected');
+            this.updateVoiceStatus('Voice chat ready');
+        };
+
+        this.voiceSocket.onmessage = async (event) => {
+            const data = JSON.parse(event.data);
+            await this.handleVoiceSignaling(data);
+        };
+
+        this.voiceSocket.onerror = (error) => {
+            console.error('Voice WebSocket error:', error);
+            this.updateVoiceStatus('Voice connection error');
+        };
+    }
+
+    async handleVoiceSignaling(data) {
+        // Handle WebRTC signaling messages
+        if (data.type === 'offer') {
+            await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data));
+            const answer = await this.peerConnection.createAnswer();
+            await this.peerConnection.setLocalDescription(answer);
+            this.voiceSocket.send(JSON.stringify(answer));
+        } else if (data.type === 'answer') {
+            await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data));
+        } else if (data.type === 'ice-candidate') {
+            await this.peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+        }
+    }
+
+    updateVoiceStatus(status) {
+        const statusElement = document.getElementById('voice-status');
+        if (statusElement) {
+            statusElement.textContent = status;
+        }
+    }
+
     toggleMute() {
         const muteBtn = document.getElementById('mute-btn');
-        muteBtn.classList.toggle('active');
-        // In a real implementation, this would mute/unmute the microphone
-        console.log('Microphone', muteBtn.classList.contains('active') ? 'muted' : 'unmuted');
+        this.isMuted = !this.isMuted;
+        muteBtn.classList.toggle('active', this.isMuted);
+
+        // Mute/unmute local audio tracks
+        if (this.localStream) {
+            this.localStream.getAudioTracks().forEach(track => {
+                track.enabled = !this.isMuted;
+            });
+        }
+
+        this.updateVoiceStatus(this.isMuted ? 'Microphone muted' : 'Microphone active');
+        console.log('Microphone', this.isMuted ? 'muted' : 'unmuted');
     }
 
     toggleDeafen() {
         const deafenBtn = document.getElementById('deafen-btn');
-        deafenBtn.classList.toggle('active');
-        // In a real implementation, this would mute/unmute audio output
-        console.log('Audio', deafenBtn.classList.contains('active') ? 'deafened' : 'enabled');
+        this.isDeafened = !this.isDeafened;
+        deafenBtn.classList.toggle('active', this.isDeafened);
+
+        // Mute/unmute remote audio
+        const remoteAudio = document.getElementById('remote-audio');
+        if (remoteAudio) {
+            remoteAudio.muted = this.isDeafened;
+        }
+
+        this.updateVoiceStatus(this.isDeafened ? 'Audio deafened' : 'Audio active');
+        console.log('Audio', this.isDeafened ? 'deafened' : 'enabled');
     }
 
     leaveVoice() {
+        // Clean up WebRTC and audio streams
+        if (this.localStream) {
+            this.localStream.getTracks().forEach(track => track.stop());
+            this.localStream = null;
+        }
+
+        if (this.peerConnection) {
+            this.peerConnection.close();
+            this.peerConnection = null;
+        }
+
+        if (this.voiceSocket) {
+            this.voiceSocket.close();
+            this.voiceSocket = null;
+        }
+
+        // Remove remote audio element
+        const remoteAudio = document.getElementById('remote-audio');
+        if (remoteAudio) {
+            remoteAudio.remove();
+        }
+
         this.hideVoicePanel();
-        // In a real implementation, this would disconnect from the voice channel
         console.log('Left voice channel');
-        
+
+        // Reset mute/deafen states
+        this.isMuted = false;
+        this.isDeafened = false;
+        document.getElementById('mute-btn').classList.remove('active');
+        document.getElementById('deafen-btn').classList.remove('active');
+
         // If we were in a voice channel, go back to text mode
         if (this.currentChannel && this.currentChannel.channel_type === 'voice') {
             this.clearMessages();
