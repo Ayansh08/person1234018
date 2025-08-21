@@ -277,6 +277,9 @@ async def get_messages(channel_id: int, current_user: User = Depends(get_current
     
     return result
 
+# Voice channel management
+voice_channels = {}
+
 @app.websocket("/voice/{channel_id}")
 async def voice_websocket_endpoint(websocket: WebSocket, channel_id: int, token: Optional[str] = None):
     if not token:
@@ -295,14 +298,64 @@ async def voice_websocket_endpoint(websocket: WebSocket, channel_id: int, token:
     
     await websocket.accept()
     
+    # Add user to voice channel
+    if channel_id not in voice_channels:
+        voice_channels[channel_id] = {}
+    voice_channels[channel_id][user_id] = websocket
+    
+    # Notify other users in channel that someone joined
+    join_message = json.dumps({
+        "type": "user_joined",
+        "user_id": user_id,
+        "channel_id": channel_id
+    })
+    
+    for uid, ws in voice_channels[channel_id].items():
+        if uid != user_id and ws != websocket:
+            try:
+                await ws.send_text(join_message)
+            except:
+                pass
+    
     try:
         while True:
             data = await websocket.receive_text()
-            # Forward WebRTC signaling data to other users in the voice channel
-            # For now, just echo back (would need proper peer-to-peer signaling)
-            await websocket.send_text(data)
+            message_data = json.loads(data)
+            
+            # Forward WebRTC signaling to all other users in the voice channel
+            for uid, ws in voice_channels[channel_id].items():
+                if uid != user_id and ws != websocket:
+                    try:
+                        # Add sender info to the message
+                        message_data["sender_id"] = user_id
+                        await ws.send_text(json.dumps(message_data))
+                    except:
+                        # Remove disconnected websockets
+                        voice_channels[channel_id].pop(uid, None)
+                        
     except WebSocketDisconnect:
         pass
+    finally:
+        # Remove user from voice channel when they disconnect
+        if channel_id in voice_channels and user_id in voice_channels[channel_id]:
+            voice_channels[channel_id].pop(user_id, None)
+            
+            # Notify remaining users that someone left
+            leave_message = json.dumps({
+                "type": "user_left", 
+                "user_id": user_id,
+                "channel_id": channel_id
+            })
+            
+            for uid, ws in voice_channels[channel_id].items():
+                try:
+                    await ws.send_text(leave_message)
+                except:
+                    pass
+            
+            # Clean up empty voice channels
+            if not voice_channels[channel_id]:
+                voice_channels.pop(channel_id, None)
 
 @app.websocket("/ws/{channel_id}")
 async def websocket_endpoint(websocket: WebSocket, channel_id: int, token: Optional[str] = None, db: Session = Depends(get_db)):

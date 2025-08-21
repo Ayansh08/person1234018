@@ -549,8 +549,12 @@ class ChatApp {
     }
 
     initWebRTC(channelId) {
-        // Create peer connection with STUN servers for NAT traversal
-        this.peerConnection = new RTCPeerConnection({
+        this.peerConnections = new Map(); // Store peer connections for multiple users
+        this.connectToVoiceChannel(channelId);
+    }
+    
+    createPeerConnection(userId) {
+        const peerConnection = new RTCPeerConnection({
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
                 { urls: 'stun:stun1.l.google.com:19302' }
@@ -560,25 +564,55 @@ class ChatApp {
         // Add local audio stream to peer connection
         if (this.localStream) {
             this.localStream.getAudioTracks().forEach(track => {
-                this.peerConnection.addTrack(track, this.localStream);
+                peerConnection.addTrack(track, this.localStream);
             });
         }
 
         // Handle remote audio stream
-        this.peerConnection.ontrack = (event) => {
-            const remoteAudio = document.getElementById('remote-audio') || this.createRemoteAudioElement();
+        peerConnection.ontrack = (event) => {
+            console.log('Received remote audio from user:', userId);
+            const remoteAudio = this.getOrCreateRemoteAudioElement(userId);
             remoteAudio.srcObject = event.streams[0];
+            this.updateVoiceStatus('Voice chat active!');
         };
 
-        // Connect to voice WebSocket for signaling
-        this.connectToVoiceChannel(channelId);
+        // Handle ICE candidates
+        peerConnection.onicecandidate = (event) => {
+            if (event.candidate) {
+                this.voiceSocket.send(JSON.stringify({
+                    type: 'ice-candidate',
+                    candidate: event.candidate,
+                    target_user: userId
+                }));
+            }
+        };
+
+        return peerConnection;
+    }
+    
+    async createOfferForUser(userId) {
+        const peerConnection = this.createPeerConnection(userId);
+        this.peerConnections.set(userId, peerConnection);
+        
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+        
+        this.voiceSocket.send(JSON.stringify({
+            type: 'offer',
+            sdp: offer.sdp,
+            target_user: userId
+        }));
     }
 
-    createRemoteAudioElement() {
-        const audio = document.createElement('audio');
-        audio.id = 'remote-audio';
-        audio.autoplay = true;
-        document.body.appendChild(audio);
+    getOrCreateRemoteAudioElement(userId) {
+        let audio = document.getElementById(`remote-audio-${userId}`);
+        if (!audio) {
+            audio = document.createElement('audio');
+            audio.id = `remote-audio-${userId}`;
+            audio.autoplay = true;
+            audio.style.display = 'none'; // Hide audio elements
+            document.body.appendChild(audio);
+        }
         return audio;
     }
 
@@ -586,10 +620,11 @@ class ChatApp {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const host = window.location.host;
         this.voiceSocket = new WebSocket(`${protocol}//${host}/voice/${channelId}?token=${this.token}`);
+        this.peerConnections = new Map(); // Store multiple peer connections
 
         this.voiceSocket.onopen = () => {
             console.log('Voice WebSocket connected');
-            this.updateVoiceStatus('Voice chat ready');
+            this.updateVoiceStatus('Connected - waiting for other users...');
         };
 
         this.voiceSocket.onmessage = async (event) => {
@@ -601,19 +636,62 @@ class ChatApp {
             console.error('Voice WebSocket error:', error);
             this.updateVoiceStatus('Voice connection error');
         };
+        
+        this.voiceSocket.onclose = () => {
+            this.updateVoiceStatus('Voice connection closed');
+        };
     }
 
     async handleVoiceSignaling(data) {
-        // Handle WebRTC signaling messages
-        if (data.type === 'offer') {
-            await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data));
-            const answer = await this.peerConnection.createAnswer();
-            await this.peerConnection.setLocalDescription(answer);
-            this.voiceSocket.send(JSON.stringify(answer));
-        } else if (data.type === 'answer') {
-            await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data));
-        } else if (data.type === 'ice-candidate') {
-            await this.peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+        console.log('Voice signaling received:', data.type, 'from:', data.sender_id);
+        
+        if (data.type === 'user_joined') {
+            console.log('User joined voice channel:', data.user_id);
+            this.updateVoiceStatus('User joined - establishing connection...');
+            
+            // Create offer for new user
+            await this.createOfferForUser(data.user_id);
+            
+        } else if (data.type === 'user_left') {
+            console.log('User left voice channel:', data.user_id);
+            this.updateVoiceStatus('User left voice channel');
+            
+            // Clean up peer connection
+            if (this.peerConnections.has(data.user_id)) {
+                this.peerConnections.get(data.user_id).close();
+                this.peerConnections.delete(data.user_id);
+            }
+            
+        } else if (data.sender_id) {
+            // Handle WebRTC signaling from specific user
+            const senderId = data.sender_id;
+            let peerConnection = this.peerConnections.get(senderId);
+            
+            if (!peerConnection) {
+                peerConnection = this.createPeerConnection(senderId);
+                this.peerConnections.set(senderId, peerConnection);
+            }
+            
+            if (data.type === 'offer') {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(data));
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                
+                this.voiceSocket.send(JSON.stringify({
+                    type: 'answer',
+                    sdp: answer.sdp,
+                    target_user: senderId
+                }));
+                
+                this.updateVoiceStatus('Voice connection established!');
+                
+            } else if (data.type === 'answer') {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(data));
+                this.updateVoiceStatus('Voice connection established!');
+                
+            } else if (data.type === 'ice-candidate') {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+            }
         }
     }
 
@@ -645,10 +723,14 @@ class ChatApp {
         this.isDeafened = !this.isDeafened;
         deafenBtn.classList.toggle('active', this.isDeafened);
 
-        // Mute/unmute remote audio
-        const remoteAudio = document.getElementById('remote-audio');
-        if (remoteAudio) {
-            remoteAudio.muted = this.isDeafened;
+        // Mute/unmute all remote audio elements
+        if (this.peerConnections) {
+            this.peerConnections.forEach((peerConnection, userId) => {
+                const remoteAudio = document.getElementById(`remote-audio-${userId}`);
+                if (remoteAudio) {
+                    remoteAudio.muted = this.isDeafened;
+                }
+            });
         }
 
         this.updateVoiceStatus(this.isDeafened ? 'Audio deafened' : 'Audio active');
@@ -662,20 +744,22 @@ class ChatApp {
             this.localStream = null;
         }
 
-        if (this.peerConnection) {
-            this.peerConnection.close();
-            this.peerConnection = null;
+        // Close all peer connections
+        if (this.peerConnections) {
+            this.peerConnections.forEach((peerConnection, userId) => {
+                peerConnection.close();
+                // Remove remote audio element for this user
+                const remoteAudio = document.getElementById(`remote-audio-${userId}`);
+                if (remoteAudio) {
+                    remoteAudio.remove();
+                }
+            });
+            this.peerConnections.clear();
         }
 
         if (this.voiceSocket) {
             this.voiceSocket.close();
             this.voiceSocket = null;
-        }
-
-        // Remove remote audio element
-        const remoteAudio = document.getElementById('remote-audio');
-        if (remoteAudio) {
-            remoteAudio.remove();
         }
 
         this.hideVoicePanel();
