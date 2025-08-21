@@ -341,6 +341,41 @@ body {
     text-align: center;
 }
 
+/* Context Menu Styles */
+.context-menu {
+    position: fixed;
+    background: #18191c;
+    border: 1px solid #202225;
+    border-radius: 8px;
+    padding: 0.5rem 0;
+    min-width: 160px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    z-index: 10000;
+    font-size: 0.9rem;
+}
+
+.context-menu-item {
+    padding: 0.5rem 1rem;
+    color: #dcddde;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.context-menu-item:hover {
+    background: #40444b;
+}
+
+.context-menu-item.danger {
+    color: #ed4245;
+}
+
+.context-menu-item.danger:hover {
+    background: rgba(237, 66, 69, 0.1);
+}
+
 .message {
     display: flex;
     gap: 0.8rem;
