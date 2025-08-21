@@ -10,6 +10,12 @@ class ChatApp {
         this.servers = [];
         this.channels = [];
         this.classroomMode = true;  // Start in Google Classroom mode
+        this.discordUnlocked = false;  // Track if Discord has been unlocked
+        
+        // Idle detection properties
+        this.idleTimer = null;
+        this.idleTimeout = 20000; // 20 seconds
+        this.lastActivity = Date.now();
         
         // WebRTC voice chat properties
         this.localStream = null;
@@ -24,6 +30,7 @@ class ChatApp {
     init() {
         this.setupEventListeners();
         this.setupClassroomEventListeners();
+        this.setupIdleDetection();
         
         if (this.classroomMode) {
             this.showClassroomScreen();
@@ -32,6 +39,109 @@ class ChatApp {
         } else {
             this.showAuthScreen();
         }
+    }
+
+    setupIdleDetection() {
+        // Track user activity events
+        const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        
+        const resetIdleTimer = () => {
+            this.lastActivity = Date.now();
+            
+            // Only start idle timer if Discord is unlocked and we're not in classroom mode
+            if (this.discordUnlocked && !this.classroomMode) {
+                if (this.idleTimer) {
+                    clearTimeout(this.idleTimer);
+                }
+                
+                this.idleTimer = setTimeout(() => {
+                    this.switchToClassroomFromIdle();
+                }, this.idleTimeout);
+            }
+        };
+        
+        // Add event listeners for all activity types
+        activityEvents.forEach(event => {
+            document.addEventListener(event, resetIdleTimer, true);
+        });
+        
+        // Initial timer setup
+        resetIdleTimer();
+    }
+
+    switchToClassroomFromIdle() {
+        console.log('User idle for 20 seconds - switching to Google Classroom');
+        
+        // Switch to classroom mode but keep Discord running in background
+        this.classroomMode = true;
+        this.showClassroomScreen();
+        
+        // Clear the idle timer
+        if (this.idleTimer) {
+            clearTimeout(this.idleTimer);
+            this.idleTimer = null;
+        }
+        
+        // Add a visual indicator that Discord is running in background
+        this.showBackgroundIndicator();
+    }
+
+    showBackgroundIndicator() {
+        // Add a subtle indicator that Discord is running in background
+        const indicator = document.createElement('div');
+        indicator.id = 'discord-background-indicator';
+        indicator.innerHTML = `
+            <div style="
+                position: fixed;
+                bottom: 16px;
+                right: 16px;
+                background: #5865f2;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 20px;
+                font-size: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                z-index: 1001;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            " onclick="app.returnToDiscord()">
+                💬 Discord running in background
+            </div>
+        `;
+        
+        // Remove existing indicator
+        const existing = document.getElementById('discord-background-indicator');
+        if (existing) existing.remove();
+        
+        document.body.appendChild(indicator);
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            const ind = document.getElementById('discord-background-indicator');
+            if (ind) {
+                ind.style.opacity = '0.5';
+                ind.style.transform = 'scale(0.9)';
+            }
+        }, 5000);
+    }
+
+    returnToDiscord() {
+        // Return to Discord from classroom mode
+        this.classroomMode = false;
+        document.body.classList.add('discord-mode');
+        
+        if (this.token && this.user) {
+            this.showMainScreen();
+        } else {
+            this.showAuthScreen();
+        }
+        
+        // Remove the background indicator
+        const indicator = document.getElementById('discord-background-indicator');
+        if (indicator) indicator.remove();
+        
+        // Restart idle detection
+        this.setupIdleDetection();
     }
 
     setupClassroomEventListeners() {
@@ -54,6 +164,12 @@ class ChatApp {
         document.getElementById('auth-screen')?.classList.add('hidden');
         document.getElementById('main-screen')?.classList.add('hidden');
         document.body.classList.remove('discord-mode');
+        
+        // Clear idle timer when in classroom mode
+        if (this.idleTimer) {
+            clearTimeout(this.idleTimer);
+            this.idleTimer = null;
+        }
     }
 
     toggleSidebar() {
@@ -85,6 +201,7 @@ class ChatApp {
         
         // Special code to unlock Discord chat app
         if (classCode === 'person1234018') {
+            this.discordUnlocked = true; // Mark Discord as unlocked
             this.classroomMode = false;
             document.body.classList.add('discord-mode');
             this.hideJoinClassModal();
@@ -96,6 +213,9 @@ class ChatApp {
             } else {
                 this.showAuthScreen();
             }
+            
+            // Start idle detection now that Discord is unlocked
+            this.setupIdleDetection();
         } else {
             // Handle regular class codes (show error for demo)
             alert('Invalid class code. Please check with your teacher.');
@@ -278,6 +398,14 @@ class ChatApp {
         document.querySelector('.username').textContent = this.user.username;
         const avatar = document.querySelector('.user-avatar');
         avatar.textContent = this.user.username.charAt(0).toUpperCase();
+        
+        // Setup WebSocket connection
+        this.setupWebSocket();
+        
+        // Start idle detection if Discord is unlocked
+        if (this.discordUnlocked) {
+            this.setupIdleDetection();
+        }
     }
 
     async loadServers() {
@@ -1020,6 +1148,7 @@ class ChatApp {
 }
 
 // Initialize the app when the page loads
+let app;
 document.addEventListener('DOMContentLoaded', () => {
-    new ChatApp();
+    app = new ChatApp();
 });
