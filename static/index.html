@@ -39,247 +39,241 @@
                 </div>
             </header>
 
-            <!-- Sidebar -->
-            <nav id="classroom-sidebar" class="classroom-sidebar hidden">
-                <div class="sidebar-content">
-                    <div class="sidebar-item active">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-                        </svg>
-                        Classes
+            <div class="classroom-body">
+                <!-- Sidebar -->
+                <nav class="classroom-sidebar">
+                    <div class="sidebar-content">
+                        <div class="nav-item active">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                            <span>Home</span>
+                        </div>
+                        <div class="nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                            </svg>
+                            <span>Calendar</span>
+                        </div>
+                        <div class="nav-section-divider"></div>
+                        <div class="nav-section-header">Enrolled</div>
+                        <div class="nav-section-divider"></div>
+                        <div class="nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 13H5v-2h14v2z"/>
+                            </svg>
+                            <span>To-do</span>
+                        </div>
+                        <div class="nav-item class-nav-item">
+                            <div class="class-icon" style="background-color: #37474f;">H</div>
+                            <span>HMS FLL Robotics 2025</span>
+                        </div>
+                        <div class="nav-section-divider"></div>
+                        <div class="nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M14.59 2.59c-.38-.38-.89-.59-1.42-.59H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8.83c0-.53-.21-1.04-.59-1.42L14.59 2.59zM15 18H9v-2h6v2zm0-4H9v-2h6v2zm-3-6V3.5L18.5 10H12z"/>
+                            </svg>
+                            <span>Archived classes</span>
+                        </div>
+                        <div class="nav-item">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                            </svg>
+                            <span>Settings</span>
+                        </div>
                     </div>
-                    <div class="sidebar-item">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                        </svg>
-                        To-do
+                </nav>
+
+                <!-- Main Content -->
+                <main class="classroom-main">
+                    <div class="main-content">
+                        <div class="single-class-card">
+                            <div class="class-card-header" style="background: linear-gradient(135deg, #37474f 0%, #263238 100%);">
+                                <h2>HMS FLL Robotics 2025</h2>
+                                <p>Jennifer Tuller</p>
+                                <div class="class-avatar">
+                                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect width="64" height="64" fill="#ffa726" rx="32"/>
+                                        <circle cx="32" cy="26" r="8" fill="white"/>
+                                        <path d="M16 50 Q32 40 48 50 V64 H16 Z" fill="white"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="class-card-actions">
+                                <button class="action-btn" title="Star">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                </button>
+                                <button class="action-btn" title="Class folder">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M10 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2h-8l-2-2z"/>
+                                    </svg>
+                                </button>
+                                <button class="action-btn" title="More">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="sidebar-item">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                        </svg>
-                        Archived classes
+                </main>
+            </div>
+        </div>
+
+        <!-- Discord Chat Screen -->
+        <div id="discord-screen" class="discord-screen hidden">
+            <div class="discord-sidebar">
+                <div class="server-list">
+                    <div class="server-icon home-server active">
+                        <span>H</span>
                     </div>
-                    <div class="sidebar-item">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                        </svg>
-                        Settings
+                    <div class="server-divider"></div>
+                    <div class="server-icon" data-testid="server-ryan">
+                        <span>R</span>
                     </div>
                 </div>
-            </nav>
-
-            <!-- Main Content -->
-            <main class="classroom-main">
-                <div class="classroom-content">
-                    <div class="welcome-section">
-                        <h1>Welcome to Classroom</h1>
-                        <p>This is your home base—see your active classes and to-do items, and get quick access to important information.</p>
-                    </div>
-
-                    <div class="classes-section">
-                        <div class="section-header">
-                            <h2>Classes for you</h2>
+                
+                <div class="channel-sidebar">
+                    <div class="server-header">
+                        <h3 data-testid="text-server-name">Ryan</h3>
+                        <div class="server-dropdown">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 10l5 5 5-5z"/>
+                            </svg>
                         </div>
-                        <div class="classes-grid">
-                            <div class="class-card">
-                                <div class="class-header" style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);">
-                                    <h3>Computer Science</h3>
-                                    <p>Mr. Johnson</p>
-                                </div>
-                                <div class="class-body">
-                                    <p>No work due soon</p>
-                                    <div class="class-footer">
-                                        <span class="class-code">Code: CS101</span>
-                                    </div>
-                                </div>
+                    </div>
+                    
+                    <div class="channels-section">
+                        <div class="channel-category">
+                            <div class="category-header">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                                </svg>
+                                <span>TEXT CHANNELS</span>
                             </div>
-                            
-                            <div class="class-card">
-                                <div class="class-header" style="background: linear-gradient(135deg, #0f9d58 0%, #0b8043 100%);">
-                                    <h3>Mathematics</h3>
-                                    <p>Ms. Davis</p>
-                                </div>
-                                <div class="class-body">
-                                    <p>Homework due tomorrow</p>
-                                    <div class="class-footer">
-                                        <span class="class-code">Code: MATH201</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="class-card">
-                                <div class="class-header" style="background: linear-gradient(135deg, #f4b400 0%, #ea8600 100%);">
-                                    <h3>English Literature</h3>
-                                    <p>Dr. Smith</p>
-                                </div>
-                                <div class="class-body">
-                                    <p>Essay due next week</p>
-                                    <div class="class-footer">
-                                        <span class="class-code">Code: ENG301</span>
-                                    </div>
+                            <div class="channel-list">
+                                <div class="channel-item active" data-testid="channel-general">
+                                    <span class="channel-hash">#</span>
+                                    <span>general</span>
                                 </div>
                             </div>
                         </div>
                         
-                        <div class="todo-section">
-                            <h2>To-do</h2>
-                            <div class="todo-content">
-                                <p>All caught up!</p>
-                                <p class="todo-subtitle">No work due soon</p>
+                        <div class="channel-category">
+                            <div class="category-header">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+                                </svg>
+                                <span>VOICE CHANNELS</span>
+                            </div>
+                            <div class="channel-list">
+                                <div class="channel-item voice" data-testid="channel-voice-general">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                                    </svg>
+                                    <span>General</span>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    
+                    <div class="user-area">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                <span data-testid="text-current-user">G</span>
+                                <div class="status-indicator online"></div>
+                            </div>
+                            <div class="user-details">
+                                <span class="username" data-testid="text-username">guptaay1</span>
+                                <span class="discriminator">#1234</span>
+                            </div>
+                        </div>
+                        <div class="user-controls">
+                            <button class="control-btn" data-testid="button-mute">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                                </svg>
+                            </button>
+                            <button class="control-btn" data-testid="button-deafen">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/>
+                                </svg>
+                            </button>
+                            <button class="control-btn" data-testid="button-settings">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-            </main>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div class="channel-info">
+                        <span class="channel-hash">#</span>
+                        <h3 data-testid="text-channel-name">general</h3>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages" data-testid="chat-messages">
+                    <div class="welcome-message">
+                        <div class="channel-icon">
+                            <span class="channel-hash">#</span>
+                        </div>
+                        <h2>Welcome to #general!</h2>
+                        <p>This is the start of the #general channel.</p>
+                    </div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <div class="chat-input-container">
+                        <input type="text" id="message-input" class="chat-input" placeholder="Message #general" data-testid="input-message">
+                        <button id="send-btn" class="send-button" data-testid="button-send-message">Send</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="members-sidebar">
+                <div class="members-header">
+                    <span>ONLINE — 1</span>
+                </div>
+                <div class="members-list">
+                    <div class="member-item">
+                        <div class="member-avatar">
+                            <span>G</span>
+                            <div class="status-indicator online"></div>
+                        </div>
+                        <span class="member-name" data-testid="text-member-name">guptaay1</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Join Class Modal -->
-        <div id="join-class-modal" class="modal-overlay hidden">
+        <!-- Class Code Modal -->
+        <div id="class-modal" class="modal hidden">
             <div class="modal-content">
                 <div class="modal-header">
                     <h2>Join class</h2>
-                    <button id="close-modal" class="close-button">&times;</button>
+                    <button class="modal-close" data-testid="button-close-modal">&times;</button>
                 </div>
                 <div class="modal-body">
                     <p>Ask your teacher for the class code, then enter it here.</p>
-                    <div class="input-group">
-                        <label for="class-code">Class code</label>
-                        <input type="text" id="class-code" placeholder="Class code" data-testid="input-class-code">
+                    <input type="text" id="class-code-input" placeholder="Class code" data-testid="input-class-code">
+                    <div class="modal-actions">
+                        <button class="btn-secondary" data-testid="button-cancel">Cancel</button>
+                        <button id="join-class-btn" class="btn-primary" data-testid="button-join-class">Join</button>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button id="cancel-join" class="cancel-button">Cancel</button>
-                    <button id="join-class" class="join-button" data-testid="button-join-class">Join</button>
                 </div>
             </div>
         </div>
 
-        <!-- Login/Register Screen (Hidden Initially) -->
-        <div id="auth-screen" class="auth-screen hidden">
-            <div class="auth-container">
-                <h1>Welcome to ChatApp</h1>
-                <div class="auth-tabs">
-                    <button id="login-tab" class="tab-button active" data-testid="button-login-tab">Login</button>
-                    <button id="register-tab" class="tab-button" data-testid="button-register-tab">Register</button>
-                </div>
-
-                <!-- Login Form -->
-                <form id="login-form" class="auth-form" data-testid="form-login">
-                    <h2>Login to your account</h2>
-                    <input type="email" id="login-email" placeholder="Email" required data-testid="input-login-email">
-                    <input type="password" id="login-password" placeholder="Password" required data-testid="input-login-password">
-                    <button type="submit" data-testid="button-login-submit">Login</button>
-                    <div id="login-error" class="error-message" data-testid="text-login-error"></div>
-                </form>
-
-                <!-- Register Form -->
-                <form id="register-form" class="auth-form hidden" data-testid="form-register">
-                    <h2>Create your account</h2>
-                    <div class="auth-notice">
-                        <small>Registration is restricted to authorized email addresses only.</small>
-                    </div>
-                    <input type="text" id="register-username" placeholder="Username" required data-testid="input-register-username">
-                    <input type="email" id="register-email" placeholder="Authorized Email" required data-testid="input-register-email">
-                    <input type="password" id="register-password" placeholder="Password" required data-testid="input-register-password">
-                    <button type="submit" data-testid="button-register-submit">Register</button>
-                    <div id="register-error" class="error-message" data-testid="text-register-error"></div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Main Chat Interface -->
-        <div id="main-screen" class="main-screen hidden">
-            <div class="sidebar">
-                <div class="user-info" data-testid="section-user-info">
-                    <div class="user-avatar" data-testid="img-user-avatar"></div>
-                    <div class="user-details">
-                        <div class="username" data-testid="text-current-username"></div>
-                        <div class="user-status">Online</div>
-                    </div>
-                    <button id="logout-btn" class="logout-btn" data-testid="button-logout">Logout</button>
-                </div>
-
-                <div class="servers-section">
-                    <div class="section-header">
-                        <h3>Servers</h3>
-                        <button id="create-server-btn" class="create-btn" data-testid="button-create-server">+</button>
-                    </div>
-                    <div id="servers-list" class="servers-list" data-testid="list-servers"></div>
-                </div>
-
-                <div class="channels-section">
-                    <div class="section-header">
-                        <h3>Channels</h3>
-                        <button id="create-channel-btn" class="create-btn" data-testid="button-create-channel">+</button>
-                    </div>
-                    <div id="channels-list" class="channels-list" data-testid="list-channels"></div>
-                </div>
-            </div>
-
-            <div class="chat-area">
-                <div class="chat-header" data-testid="section-chat-header">
-                    <h2 id="current-channel" data-testid="text-current-channel">Select a channel</h2>
-                </div>
-
-                <div id="messages-container" class="messages-container" data-testid="section-messages">
-                    <div class="welcome-message" data-testid="text-welcome-message">
-                        Welcome! Select a channel to start chatting.
-                    </div>
-                </div>
-
-                <div class="message-input-container">
-                    <form id="message-form" class="message-form" data-testid="form-message">
-                        <input type="text" id="message-input" placeholder="Type a message..." disabled data-testid="input-message">
-                        <button type="submit" disabled data-testid="button-send-message">Send</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Voice Chat Panel -->
-        <div id="voice-panel" class="voice-panel hidden" data-testid="section-voice-panel">
-            <div class="voice-header">
-                <h3>Voice Channel</h3>
-                <button id="leave-voice-btn" class="leave-voice-btn" data-testid="button-leave-voice">Leave</button>
-            </div>
-            <div class="voice-controls">
-                <button id="mute-btn" class="voice-control-btn" data-testid="button-mute">🎤</button>
-                <button id="deafen-btn" class="voice-control-btn" data-testid="button-deafen">🔊</button>
-            </div>
-            <div id="voice-users" class="voice-users" data-testid="list-voice-users"></div>
-        </div>
-    </div>
-
-    <!-- Modals -->
-    <div id="create-server-modal" class="modal hidden" data-testid="modal-create-server">
-        <div class="modal-content">
-            <h3>Create Server</h3>
-            <form id="create-server-form" data-testid="form-create-server">
-                <input type="text" id="server-name" placeholder="Server Name" required data-testid="input-server-name">
-                <textarea id="server-description" placeholder="Server Description" data-testid="input-server-description"></textarea>
-                <div class="modal-buttons">
-                    <button type="button" id="cancel-server" data-testid="button-cancel-server">Cancel</button>
-                    <button type="submit" data-testid="button-submit-server">Create</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="create-channel-modal" class="modal hidden" data-testid="modal-create-channel">
-        <div class="modal-content">
-            <h3>Create Channel</h3>
-            <form id="create-channel-form" data-testid="form-create-channel">
-                <input type="text" id="channel-name" placeholder="Channel Name" required data-testid="input-channel-name">
-                <select id="channel-type" data-testid="select-channel-type">
-                    <option value="text">Text Channel</option>
-                    <option value="voice">Voice Channel</option>
-                </select>
-                <div class="modal-buttons">
-                    <button type="button" id="cancel-channel" data-testid="button-cancel-channel">Cancel</button>
-                    <button type="submit" data-testid="button-submit-channel">Create</button>
-                </div>
-            </form>
+        <!-- Background Discord Indicator -->
+        <div id="discord-indicator" class="discord-indicator hidden">
+            💬 Discord running in background
         </div>
     </div>
 
